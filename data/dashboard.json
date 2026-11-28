@@ -1,6 +1,6 @@
 {
-  "lastUpdated": "2026-11-27 10:08 AM CDT",
-  "businessDay": "2026-11-27",
+  "lastUpdated": "2026/11/28 9:11 AM CST",
+  "businessDay": "2026-11-28",
   "businessDayWindow": "10/23 04:00AM – 10/22 03:59AM CDT",
   "eod": {
     "grossSales": 0,
@@ -12570,6 +12570,20 @@
     },
     {
       "date": "2026-11-27",
+      "grossSales": 224.99,
+      "netSales": 207.85,
+      "taxes": 17.14,
+      "discounts": 0,
+      "voids": 0,
+      "cashPayments": 0,
+      "creditCard": 0,
+      "openTickets": 224.99,
+      "doordash": 0,
+      "stOnline": 0,
+      "uberEats": 0
+    },
+    {
+      "date": "2026-11-28",
       "grossSales": 0,
       "netSales": 0,
       "taxes": 0,
@@ -12577,10 +12591,7 @@
       "voids": 0,
       "cashPayments": 0,
       "creditCard": 0,
-      "openTickets": 0,
-      "doordash": 0,
-      "stOnline": 0,
-      "uberEats": 0
+      "openTickets": 0
     }
   ],
   "itemsByDay": [
@@ -131215,6 +131226,46 @@
           "revenue": 6.98
         }
       ]
+    },
+    {
+      "date": "2026-11-27",
+      "items": [
+        {
+          "name": "Mysore Masala Dosa",
+          "qty": 6,
+          "revenue": 77.94
+        },
+        {
+          "name": "Ghee Karam Masala Dosa",
+          "qty": 2,
+          "revenue": 31.98
+        },
+        {
+          "name": "2 Idly 1 Vada (Combo)",
+          "qty": 2,
+          "revenue": 25.98
+        },
+        {
+          "name": "Vijayawada Chicken Biryani Boneless",
+          "qty": 1,
+          "revenue": 20.99
+        },
+        {
+          "name": "Plain Dosa",
+          "qty": 2,
+          "revenue": 19.98
+        },
+        {
+          "name": "Chicken Majestic",
+          "qty": 1,
+          "revenue": 16.99
+        },
+        {
+          "name": "Veg Curry Combo",
+          "qty": 1,
+          "revenue": 13.99
+        }
+      ]
     }
   ],
   "disputes": [
@@ -131239,7 +131290,7 @@
       "link": "https://lh.shift4.com/transactions/master-transactions?transactionId=6453151632"
     }
   ],
-  "disputesScannedAt": "2026-11-27T15:08:08.956Z",
+  "disputesScannedAt": "2026-11-28T15:11:46.300Z",
   "grossSales": 0,
   "netSales": 0,
   "taxes": 0,
