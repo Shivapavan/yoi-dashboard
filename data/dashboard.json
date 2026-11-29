@@ -1,6 +1,6 @@
 {
-  "lastUpdated": "2026/11/28 9:11 AM CST",
-  "businessDay": "2026-11-28",
+  "lastUpdated": "2026-11-29 10:07 AM CDT",
+  "businessDay": "2026-11-29",
   "businessDayWindow": "10/23 04:00AM – 10/22 03:59AM CDT",
   "eod": {
     "grossSales": 0,
@@ -12584,6 +12584,20 @@
     },
     {
       "date": "2026-11-28",
+      "grossSales": 139.45,
+      "netSales": 128.83,
+      "taxes": 10.62,
+      "discounts": 0,
+      "voids": 0,
+      "cashPayments": 0,
+      "creditCard": 25.87,
+      "openTickets": 0,
+      "doordash": 0,
+      "stOnline": 0,
+      "uberEats": 0
+    },
+    {
+      "date": "2026-11-29",
       "grossSales": 0,
       "netSales": 0,
       "taxes": 0,
@@ -12591,7 +12605,10 @@
       "voids": 0,
       "cashPayments": 0,
       "creditCard": 0,
-      "openTickets": 0
+      "openTickets": 0,
+      "doordash": 0,
+      "stOnline": 0,
+      "uberEats": 0
     }
   ],
   "itemsByDay": [
@@ -131266,6 +131283,56 @@
           "revenue": 13.99
         }
       ]
+    },
+    {
+      "date": "2026-11-28",
+      "items": [
+        {
+          "name": "2 Idly 1 Vada (Combo)",
+          "qty": 2,
+          "revenue": 25.98
+        },
+        {
+          "name": "Chicken 65 Biryani",
+          "qty": 1,
+          "revenue": 20.99
+        },
+        {
+          "name": "Vijayawada Veg Biryani",
+          "qty": 1,
+          "revenue": 19.99
+        },
+        {
+          "name": "Chicken Majestic",
+          "qty": 1,
+          "revenue": 16.99
+        },
+        {
+          "name": "Karivepaku Gobi",
+          "qty": 1,
+          "revenue": 15.99
+        },
+        {
+          "name": "Idly",
+          "qty": 2,
+          "revenue": 15.98
+        },
+        {
+          "name": "Masala Chai Small",
+          "qty": 6,
+          "revenue": 5.94
+        },
+        {
+          "name": "Aloo Samosa",
+          "qty": 1,
+          "revenue": 4.99
+        },
+        {
+          "name": "Osmania Biscuits",
+          "qty": 2,
+          "revenue": 1.98
+        }
+      ]
     }
   ],
   "disputes": [
@@ -131290,7 +131357,7 @@
       "link": "https://lh.shift4.com/transactions/master-transactions?transactionId=6453151632"
     }
   ],
-  "disputesScannedAt": "2026-11-28T15:11:46.300Z",
+  "disputesScannedAt": "2026-11-29T15:07:34.284Z",
   "grossSales": 0,
   "netSales": 0,
   "taxes": 0,
