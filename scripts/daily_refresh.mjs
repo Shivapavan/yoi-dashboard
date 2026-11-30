@@ -1,276 +1,274 @@
 /**
  * Daily dashboard refresh script.
- * Reads LH_TOKEN env var (JWT from Lighthouse login).
- * Fetches today's metrics, top items, and yesterday's card breakdown.
- * Updates data/dashboard.json.
+ * Uses a pre-fetched Lighthouse JWT (passed as first argument or TOKEN env var).
+ * Updates data/dashboard.json with today's metrics, top items, and card breakdown.
  */
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import { readFileSync, writeFileSync } from 'fs'
+import { join, dirname } from 'path'
+import { fileURLToPath } from 'url'
+import XLSX from 'xlsx'
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, '..');
-const BASE = 'https://lighthouse-api.harbortouch.com';
-const LOCATION_ID = 43141083;
-const MERCHANT_ID = process.env.LIGHTHOUSE_MERCHANT_ID || '0022712560';
-const TOKEN = process.env.LH_TOKEN;
+const __dirname = dirname(fileURLToPath(import.meta.url))
+const ROOT = join(__dirname, '..')
 
-if (!TOKEN) { console.error('ERROR: LH_TOKEN not set'); process.exit(1); }
+const TOKEN = process.argv[2] || process.env.TOKEN || ''
+if (!TOKEN) { process.stderr.write('Usage: node daily_refresh.mjs <token>\n'); process.exit(1) }
 
-function round2(n) { return Math.round(n * 100) / 100; }
+const BASE        = 'https://lighthouse-api.harbortouch.com'
+const LOCATION_ID = Number(process.env.LIGHTHOUSE_LOCATION_ID) || 43141083
+const MERCHANT_ID = process.env.LIGHTHOUSE_MERCHANT_ID         || '0022712560'
 
-/** Returns '-05:00' (CDT) or '-06:00' (CST) for America/Chicago */
 function centralTzOffset(dateStr) {
-  const [y, m, d] = dateStr.split('-').map(Number);
-  const date = new Date(y, m - 1, d);
-  const dstStart = new Date(y, 2, 1);
-  while (dstStart.getDay() !== 0) dstStart.setDate(dstStart.getDate() + 1);
-  dstStart.setDate(dstStart.getDate() + 7); // 2nd Sunday of March
-  const dstEnd = new Date(y, 10, 1);
-  while (dstEnd.getDay() !== 0) dstEnd.setDate(dstEnd.getDate() + 1); // 1st Sunday of November
-  return date >= dstStart && date < dstEnd ? '-05:00' : '-06:00';
+  const [y, m, d] = dateStr.split('-').map(Number)
+  const date = new Date(y, m - 1, d)
+  const dstStart = new Date(y, 2, 1)
+  while (dstStart.getDay() !== 0) dstStart.setDate(dstStart.getDate() + 1)
+  dstStart.setDate(dstStart.getDate() + 7) // 2nd Sunday of March
+  const dstEnd = new Date(y, 10, 1)
+  while (dstEnd.getDay() !== 0) dstEnd.setDate(dstEnd.getDate() + 1) // 1st Sunday of November
+  return date >= dstStart && date < dstEnd ? '-05:00' : '-06:00'
 }
 
 function businessDayWindow(dateStr) {
-  const offset = centralTzOffset(dateStr);
-  const utcHours = offset === '-05:00' ? 5 : 6;
-  const [y, m, d] = dateStr.split('-').map(Number);
-  const start = new Date(Date.UTC(y, m - 1, d, utcHours + 4, 0, 0, 0));
-  const end   = new Date(Date.UTC(y, m - 1, d + 1, utcHours + 3, 59, 59, 999));
-  return { start: start.toISOString(), end: end.toISOString() };
+  const offset = centralTzOffset(dateStr)
+  const utcHours = offset === '-05:00' ? 5 : 6
+  const [y, m, d] = dateStr.split('-').map(Number)
+  const start = new Date(Date.UTC(y, m - 1, d,     utcHours + 4,  0,  0,   0))
+  const end   = new Date(Date.UTC(y, m - 1, d + 1, utcHours + 3, 59, 59, 999))
+  return { start: start.toISOString(), end: end.toISOString(), offset }
 }
 
-function headers() {
-  return {
-    'x-access-token': TOKEN,
-    'accept': 'application/json',
-    'content-type': 'application/json;charset=UTF-8',
-  };
+function round2(n) { return Math.round(n * 100) / 100 }
+
+const HEADERS = {
+  'x-access-token': TOKEN,
+  'accept': 'application/json',
+  'content-type': 'application/json;charset=UTF-8',
 }
 
 async function fetchMetric(metric, start, end) {
   try {
-    const url = `${BASE}/api/v1/dashboard/financial-overview/${metric}?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`;
-    const res = await fetch(url, { headers: headers() });
-    if (!res.ok) { console.warn(`  ${metric}: HTTP ${res.status}`); return 0; }
-    const data = await res.json();
-    const arr = data[metric] || data[Object.keys(data)[0]] || [];
-    return round2(arr.reduce((s, l) => s + (l.total || 0), 0));
-  } catch (e) { console.warn(`  ${metric} error:`, e.message); return 0; }
-}
-
-async function fetchAllMetrics(dateStr) {
-  const { start, end } = businessDayWindow(dateStr);
-  console.log(`  Window: ${start} → ${end}`);
-  const METRICS = ['gross-sales','net-sales','taxes','discounts','voids','cash-payments','credit-card-payments','open-tickets'];
-  const values = await Promise.all(METRICS.map(m => fetchMetric(m, start, end)));
-  const [grossSales, netSales, taxes, discounts, voids, cashPayments, creditCard, openTickets] = values;
-  return { grossSales, netSales, taxes, discounts, voids, cashPayments, creditCard, openTickets };
-}
-
-async function fetchItems(dateStr) {
-  try {
-    const { start, end } = businessDayWindow(dateStr);
-    // XLS report needs token as query param
-    const url = `${BASE}/api/v1/reports/echo-pro/xls/sales-summary-by-item-open-and-closed-tickets?start=${encodeURIComponent(start.replace('Z', '-00:00'))}&end=${encodeURIComponent(end.replace('Z', '-00:00'))}&locations%5B%5D=${LOCATION_ID}&token=${TOKEN}`;
-    const res = await fetch(url);
-    if (!res.ok) { console.warn(`  items: HTTP ${res.status}`); return null; }
-
-    const buffer = Buffer.from(await res.arrayBuffer());
-    const { default: XLSX } = await import(`${ROOT}/node_modules/xlsx/dist/xlsx.full.min.js`).catch(async () => {
-      // fallback CJS
-      const m = await import(`${ROOT}/node_modules/xlsx/xlsx.js`);
-      return { default: m.default || m };
-    });
-    // Try require as fallback
-    let wb;
-    try {
-      wb = XLSX.read(buffer);
-    } catch {
-      const { createRequire } = await import('module');
-      const req = createRequire(import.meta.url);
-      const XLSXr = req(`${ROOT}/node_modules/xlsx`);
-      wb = XLSXr.read(buffer);
+    const url = `${BASE}/api/v1/dashboard/financial-overview/${metric}?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`
+    const res = await fetch(url, { headers: HEADERS })
+    if (!res.ok) {
+      process.stderr.write(`fetchMetric ${metric}: HTTP ${res.status}\n`)
+      return 0
     }
-    const ws = wb.Sheets[wb.SheetNames[0]];
-    const { createRequire } = await import('module');
-    const req = createRequire(import.meta.url);
-    const XLSXr = req(`${ROOT}/node_modules/xlsx`);
-    const rows = XLSXr.utils.sheet_to_json(ws, { header: 1 });
-
-    return rows.slice(1)
-      .filter(r => r[0] && typeof r[0] === 'string' && !r[0].startsWith('Total') && !r[0].startsWith('total'))
-      .map(r => ({ name: r[0].trim(), qty: Number(r[4]) || 0, revenue: round2(Number(r[9]) || 0) }))
-      .filter(it => it.qty > 0 && it.revenue > 0)
-      .sort((a, b) => b.revenue - a.revenue);
-  } catch (e) { console.warn('  items error:', e.message); return null; }
+    const data = await res.json()
+    const arr = data[metric] || data[Object.keys(data)[0]] || []
+    return round2(arr.reduce((s, l) => s + (l.total || 0), 0))
+  } catch (e) {
+    process.stderr.write(`fetchMetric ${metric} error: ${e.message}\n`)
+    return 0
+  }
 }
 
-async function fetchBatchDetail(forDate) {
-  // Batch for a date settles the NEXT day, so we look at next-day's morning
+async function fetchTopItems(dateStr, nextDateStr, offset) {
   try {
-    const [y, m, d] = forDate.split('-').map(Number);
-    const nextDate = new Date(Date.UTC(y, m - 1, d + 1));
-    const nextStr = nextDate.toISOString().split('T')[0];
-    const nextNext = new Date(Date.UTC(y, m - 1, d + 2));
-    const start = `${nextStr}T05:00:00.000Z`;
-    const end = nextNext.toISOString();
+    const start = encodeURIComponent(`${dateStr}T04:00:00${offset}`)
+    const end   = encodeURIComponent(`${nextDateStr}T03:59:00${offset}`)
+    const url = `${BASE}/api/v1/reports/echo-pro/xls/sales-summary-by-item-open-and-closed-tickets?start=${start}&end=${end}&locations[]=${LOCATION_ID}&token=${TOKEN}`
+    const res = await fetch(url)
+    if (!res.ok) {
+      process.stderr.write(`fetchTopItems: HTTP ${res.status}\n`)
+      return null
+    }
+    const buffer = Buffer.from(await res.arrayBuffer())
+    const workbook = XLSX.read(buffer, { type: 'buffer' })
+    const sheet = workbook.Sheets[workbook.SheetNames[0]]
+    const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' })
 
-    const url = `${BASE}/api/v1/dashboard/processing/batch-detail?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}&merchantId=${MERCHANT_ID}`;
-    const res = await fetch(url, { headers: headers() });
-    if (!res.ok) { console.warn(`  batch-detail: HTTP ${res.status}`); return null; }
-    const data = await res.json();
-    const batches = data.batches || [];
-    if (!batches.length) { console.log('  batch-detail: no batches found'); return null; }
-    return {
-      visa:       round2(batches.reduce((s, b) => s + (b.AmtVisa || 0), 0)),
-      mastercard: round2(batches.reduce((s, b) => s + (b.AmtMasterCard || 0), 0)),
-      amex:       round2(batches.reduce((s, b) => s + (b.AmtAmex || 0), 0)),
-      discover:   round2(batches.reduce((s, b) => s + (b.AmtDiscover || 0), 0)),
-      debit:      round2(batches.reduce((s, b) => s + (b.AmtDebit || 0), 0)),
-      ebt:        round2(batches.reduce((s, b) => s + (b.AmtEBT || 0), 0)),
-      returns:    round2(batches.reduce((s, b) => s + (b.AmtReturns || 0), 0)),
-      total:      round2(batches.reduce((s, b) => s + (b.TotalAmt || 0), 0)),
-    };
-  } catch (e) { console.warn('  batch-detail error:', e.message); return null; }
+    // Find header row
+    let headerIdx = rows.findIndex(r => r.some(c => /item/i.test(String(c))))
+    if (headerIdx < 0) headerIdx = 0
+    const headers = rows[headerIdx].map(c => String(c).toLowerCase())
+
+    const nameIdx = headers.findIndex(h => /item|name|product/i.test(h))
+    const qtyIdx  = headers.findIndex(h => /qty|quantity|count|sold/i.test(h))
+    const revIdx  = headers.findIndex(h => /revenue|sales|amount|total/i.test(h))
+
+    const items = []
+    for (let i = headerIdx + 1; i < rows.length; i++) {
+      const row = rows[i]
+      const name = String(row[nameIdx] ?? '').trim()
+      if (!name || /^total/i.test(name)) continue
+      const qty = parseFloat(String(row[qtyIdx] ?? '0').replace(/[^0-9.-]/g, '')) || 0
+      const revenue = round2(parseFloat(String(row[revIdx] ?? '0').replace(/[^0-9.-]/g, '')) || 0)
+      if (qty === 0 || revenue === 0) continue
+      items.push({ name, qty, revenue })
+    }
+
+    items.sort((a, b) => b.revenue - a.revenue)
+    return items
+  } catch (e) {
+    process.stderr.write(`fetchTopItems error: ${e.message}\n`)
+    return null
+  }
 }
 
-function nowCDT() {
+async function fetchCardBreakdown(dateStr) {
+  try {
+    const offset = centralTzOffset(dateStr)
+    const [y, m, d] = dateStr.split('-').map(Number)
+    const nextDate = new Date(Date.UTC(y, m - 1, d + 1))
+    const nextStr = nextDate.toISOString().split('T')[0]
+    // Batch details settle next day — fetch yesterday's settlement window
+    const start = `${dateStr}T05:00:00.000Z`
+    const end   = `${nextStr}T04:59:59.999Z`
+    const url = `${BASE}/api/v1/dashboard/processing/batch-detail?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}&merchantId=${MERCHANT_ID}`
+    const res = await fetch(url, { headers: HEADERS })
+    if (!res.ok) {
+      process.stderr.write(`fetchCardBreakdown: HTTP ${res.status}\n`)
+      return null
+    }
+    const data = await res.json()
+    const batches = data.batches || data.data || (Array.isArray(data) ? data : [])
+    let visa = 0, mastercard = 0, amex = 0, discover = 0, debit = 0, ebt = 0, returns = 0
+    for (const b of batches) {
+      visa       += parseFloat(b.AmtVisa       ?? b.visa       ?? 0) || 0
+      mastercard += parseFloat(b.AmtMasterCard ?? b.mastercard ?? 0) || 0
+      amex       += parseFloat(b.AmtAmex       ?? b.amex       ?? 0) || 0
+      discover   += parseFloat(b.AmtDiscover   ?? b.discover   ?? 0) || 0
+      debit      += parseFloat(b.AmtDebit      ?? b.debit      ?? 0) || 0
+      ebt        += parseFloat(b.AmtEBT        ?? b.ebt        ?? 0) || 0
+      returns    += parseFloat(b.AmtReturns    ?? b.returns     ?? 0) || 0
+    }
+    return {
+      visa:       round2(visa),
+      mastercard: round2(mastercard),
+      amex:       round2(amex),
+      discover:   round2(discover),
+      debit:      round2(debit),
+      ebt:        round2(ebt),
+      returns:    round2(returns),
+    }
+  } catch (e) {
+    process.stderr.write(`fetchCardBreakdown error: ${e.message}\n`)
+    return null
+  }
+}
+
+function chicagoNow() {
   return new Date().toLocaleString('en-US', {
     timeZone: 'America/Chicago',
-    year: 'numeric', month: 'numeric', day: 'numeric',
-    hour: 'numeric', minute: '2-digit', hour12: true,
-  }) + ' CST';
+    month: 'numeric', day: 'numeric', year: 'numeric',
+    hour: 'numeric', minute: '2-digit', hour12: true
+  }).replace(',', '') + ' CST'
 }
 
-// --- Main ---
-const TODAY = '2026-11-12';
-const YESTERDAY = '2026-11-11';
+// ── Main ─────────────────────────────────────────────────────────────────────
 
-console.log(`\n=== YOI Daily Refresh: ${TODAY} ===`);
+const TODAY = '2026-11-30'
+const { start, end, offset } = businessDayWindow(TODAY)
+const [y, m, d] = TODAY.split('-').map(Number)
+const NEXT_DATE = new Date(Date.UTC(y, m - 1, d + 1)).toISOString().split('T')[0]
+// Yesterday for card breakdown
+const YESTERDAY = new Date(Date.UTC(y, m - 1, d - 1)).toISOString().split('T')[0]
 
-// Step 1: Fetch today's metrics
-console.log('\n[1] Fetching today metrics...');
-const metrics = await fetchAllMetrics(TODAY);
-console.log('  Metrics:', JSON.stringify(metrics));
+process.stderr.write(`=== YOI Daily Refresh: ${TODAY} ===\n`)
+process.stderr.write(`Business day window: ${start} → ${end}\n`)
 
-// Step 1b: If today is $0, also fetch yesterday (may be a not-yet-open day)
-//           Backfill any day with stored gross < $100 from the live API (data rules)
-console.log(`\n[1b] Fetching yesterday metrics for backfill (${YESTERDAY})...`);
-const yestMetrics = await fetchAllMetrics(YESTERDAY);
-console.log('  Yesterday metrics:', JSON.stringify(yestMetrics));
+process.stderr.write('Fetching metrics...\n')
+const METRICS = ['gross-sales', 'net-sales', 'taxes', 'discounts', 'voids', 'cash-payments', 'credit-card-payments', 'open-tickets']
+const values = await Promise.all(METRICS.map(m => fetchMetric(m, start, end)))
+const [grossSales, netSales, taxes, discounts, voids, cashPayments, creditCard, openTickets] = values
 
-// Step 2: Fetch top items for today (and yesterday if today is empty)
-console.log('\n[2] Fetching top items for today...');
-const items = await fetchItems(TODAY);
-console.log(`  Today items: ${items ? items.length + ' rows' : 'failed/0'}`);
-if (items && items.length > 0) {
-  console.log('  Top 5:', items.slice(0, 5).map(i => `${i.name}($${i.revenue})`).join(', '));
+process.stderr.write(`  gross-sales: $${grossSales}, net-sales: $${netSales}, taxes: $${taxes}\n`)
+process.stderr.write(`  discounts: $${discounts}, voids: $${voids}, cash: $${cashPayments}, cc: $${creditCard}\n`)
+process.stderr.write(`  open-tickets: ${openTickets}\n`)
+
+if (grossSales === 0 && netSales === 0) {
+  process.stderr.write('WARNING: All metrics are 0 — Lighthouse may not have data yet for today.\n')
+  process.stderr.write('Will update the entry with zeros (day may still be in progress).\n')
 }
 
-let yestItems = null;
-const dashCheck = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'dashboard.json'), 'utf-8'));
-const yestItemsEntry = dashCheck.itemsByDay?.find(e => e.date === YESTERDAY);
-if (!yestItemsEntry || !yestItemsEntry.items?.length) {
-  console.log(`\n[2b] Fetching items for yesterday (${YESTERDAY})...`);
-  yestItems = await fetchItems(YESTERDAY);
-  console.log(`  Yesterday items: ${yestItems ? yestItems.length + ' rows' : 'failed'}`);
-}
+process.stderr.write('Fetching top items...\n')
+const topItems = await fetchTopItems(TODAY, NEXT_DATE, offset)
+process.stderr.write(`  Got ${topItems?.length ?? 0} items\n`)
 
-// Step 3: Fetch card breakdown for yesterday
-console.log(`\n[3] Fetching card breakdown for ${YESTERDAY} batch...`);
-const cardBreakdown = await fetchBatchDetail(YESTERDAY);
-console.log('  Card breakdown:', cardBreakdown ? JSON.stringify(cardBreakdown) : 'not available');
+process.stderr.write('Fetching card breakdown for yesterday...\n')
+const cardBreakdown = await fetchCardBreakdown(TODAY)
+process.stderr.write(`  Card breakdown: ${JSON.stringify(cardBreakdown)}\n`)
 
-// Step 4: Update dashboard.json
-console.log('\n[4] Updating dashboard.json...');
-const dashPath = path.join(ROOT, 'data', 'dashboard.json');
-const dash = JSON.parse(fs.readFileSync(dashPath, 'utf-8'));
+// ── Update dashboard.json ─────────────────────────────────────────────────
+const jsonPath = join(ROOT, 'data', 'dashboard.json')
+const data = JSON.parse(readFileSync(jsonPath, 'utf8'))
 
 // Update top-level fields
-dash.businessDay = TODAY;
-dash.lastUpdated = nowCDT();
-dash.disputesScannedAt = new Date().toISOString();
+data.businessDay  = TODAY
+data.lastUpdated  = chicagoNow()
+data.grossSales   = grossSales
+data.netSales     = netSales
+data.taxes        = taxes
+data.discounts    = discounts
+data.voids        = voids
+data.cashPayments = cashPayments
+data.creditCard   = creditCard
+data.openTickets  = openTickets
+data.eod = { grossSales, netSales, taxes, discounts, voids, cashPayments, creditCardPayments: creditCard, openTickets }
+data.businessDayWindow = { start, end }
+data.disputesScannedAt = new Date().toISOString()
 
-// Update eod with today's data (or yesterday's if today has no sales yet)
-const eodSource = metrics.grossSales > 0 ? metrics : yestMetrics;
-const eodDate = metrics.grossSales > 0 ? TODAY : YESTERDAY;
-console.log(`  Using ${eodDate} data for EOD display`);
-dash.eod = {
-  grossSales:          eodSource.grossSales,
-  netSales:            eodSource.netSales,
-  taxes:               eodSource.taxes,
-  discounts:           eodSource.discounts,
-  voids:               eodSource.voids,
-  cashPayments:        eodSource.cashPayments,
-  creditCardPayments:  eodSource.creditCard,
-  openTickets:         eodSource.openTickets,
-};
-
-// Helper to update or create a history entry
-function upsertHistoryEntry(dash, date, m) {
-  let entry = dash.history.find(e => e.date === date);
-  if (!entry) {
-    entry = { date, grossSales: 0, netSales: 0, taxes: 0, discounts: 0, voids: 0, cashPayments: 0, creditCard: 0, doordash: 0, stOnline: 0, uberEats: 0, openTickets: 0 };
-    dash.history.push(entry);
-  }
-  // Only update if new value is higher (per data rules), except for today's live values
-  entry.grossSales   = Math.max(entry.grossSales   || 0, m.grossSales);
-  entry.netSales     = Math.max(entry.netSales     || 0, m.netSales);
-  entry.taxes        = m.taxes;
-  entry.discounts    = m.discounts;
-  entry.voids        = m.voids;
-  entry.cashPayments = m.cashPayments;
-  entry.creditCard   = Math.max(entry.creditCard   || 0, m.creditCard);
-  entry.openTickets  = m.openTickets;
-  return entry;
+// Update history entry for today
+const todayIdx = data.history.findIndex(h => h.date === TODAY)
+const todayEntry = {
+  date: TODAY,
+  grossSales,
+  netSales,
+  taxes,
+  discounts,
+  voids,
+  cashPayments,
+  creditCard,
+  openTickets,
+  doordash: 0,
+  stOnline: 0,
+  uberEats: 0,
+}
+if (todayIdx >= 0) {
+  // Keep existing doordash/online fields if they have data
+  const existing = data.history[todayIdx]
+  if (existing.doordash > 0) todayEntry.doordash = existing.doordash
+  if (existing.stOnline > 0) todayEntry.stOnline = existing.stOnline
+  if (existing.uberEats > 0) todayEntry.uberEats = existing.uberEats
+  if (existing.cardBreakdown) todayEntry.cardBreakdown = existing.cardBreakdown
+  data.history[todayIdx] = todayEntry
+} else {
+  data.history.push(todayEntry)
+  data.history.sort((a, b) => a.date.localeCompare(b.date))
 }
 
-// Update history for today
-upsertHistoryEntry(dash, TODAY, metrics);
-
-// Backfill yesterday if stored value was < $100 and live shows more
-const yestStoredEntry = dash.history.find(e => e.date === YESTERDAY);
-if (yestMetrics.grossSales > 100 && (!yestStoredEntry || (yestStoredEntry.grossSales || 0) < 100)) {
-  console.log(`  Backfilling ${YESTERDAY} (stored: $${yestStoredEntry?.grossSales || 0}, live: $${yestMetrics.grossSales})`);
-  upsertHistoryEntry(dash, YESTERDAY, yestMetrics);
-} else if (yestStoredEntry && yestMetrics.grossSales > (yestStoredEntry.grossSales || 0)) {
-  console.log(`  Updating ${YESTERDAY} with higher live value`);
-  upsertHistoryEntry(dash, YESTERDAY, yestMetrics);
-}
-
-// Update yesterday's cardBreakdown if we got one
+// Update yesterday's card breakdown in history
 if (cardBreakdown) {
-  let yestEntry = dash.history.find(e => e.date === YESTERDAY);
-  if (yestEntry) {
-    yestEntry.cardBreakdown = cardBreakdown;
-    console.log(`  Updated cardBreakdown for ${YESTERDAY}`);
+  const yestIdx = data.history.findIndex(h => h.date === YESTERDAY)
+  if (yestIdx >= 0) {
+    data.history[yestIdx].cardBreakdown = cardBreakdown
+    process.stderr.write(`  Updated card breakdown for ${YESTERDAY}\n`)
   }
 }
 
-// Update itemsByDay
-if (!dash.itemsByDay) dash.itemsByDay = [];
-if (items && items.length > 0) {
-  let itemsEntry = dash.itemsByDay.find(e => e.date === TODAY);
-  if (!itemsEntry) { itemsEntry = { date: TODAY, items: [] }; dash.itemsByDay.push(itemsEntry); }
-  itemsEntry.items = items;
+// Update itemsByDay for today
+if (topItems && topItems.length > 0) {
+  const itemsIdx = data.itemsByDay?.findIndex(e => e.date === TODAY) ?? -1
+  const newEntry = { date: TODAY, items: topItems }
+  if (!data.itemsByDay) data.itemsByDay = []
+  if (itemsIdx >= 0) {
+    data.itemsByDay[itemsIdx] = newEntry
+  } else {
+    data.itemsByDay.push(newEntry)
+    data.itemsByDay.sort((a, b) => a.date.localeCompare(b.date))
+  }
+  process.stderr.write(`  Updated ${topItems.length} items for ${TODAY}\n`)
 }
-if (yestItems && yestItems.length > 0) {
-  let itemsEntry = dash.itemsByDay.find(e => e.date === YESTERDAY);
-  if (!itemsEntry) { itemsEntry = { date: YESTERDAY, items: [] }; dash.itemsByDay.push(itemsEntry); }
-  itemsEntry.items = yestItems;
-}
 
-// Sort history by date
-dash.history.sort((a, b) => a.date.localeCompare(b.date));
-if (dash.itemsByDay) dash.itemsByDay.sort((a, b) => a.date.localeCompare(b.date));
+// Write back
+writeFileSync(jsonPath, JSON.stringify(data, null, 2) + '\n', 'utf8')
+process.stderr.write(`=== dashboard.json updated ===\n`)
 
-fs.writeFileSync(dashPath, JSON.stringify(dash, null, 2));
-console.log('  dashboard.json updated');
-
-console.log('\n=== Refresh complete ===');
-console.log(`Today (${TODAY}): grossSales=$${metrics.grossSales}, net=$${metrics.netSales}`);
-console.log(`Yesterday (${YESTERDAY}): grossSales=$${yestMetrics.grossSales}, net=$${yestMetrics.netSales}`);
-console.log(`Items today: ${items ? items.length : 0} rows, top: ${items?.[0]?.name || 'n/a'}`);
-console.log(`Items yesterday: ${yestItems ? yestItems.length : '(already stored)'} rows`);
-console.log(`Yesterday card total: $${cardBreakdown?.total ?? 'n/a'}`);
+// Print summary to stdout
+console.log(JSON.stringify({
+  date: TODAY,
+  grossSales, netSales, taxes, discounts, voids, cashPayments, creditCard, openTickets,
+  items: topItems?.length ?? 0,
+  cardBreakdown,
+}, null, 2))

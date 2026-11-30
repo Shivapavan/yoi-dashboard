@@ -1,52 +1,51 @@
-import pkg from '../node_modules/playwright/index.js';
-const { chromium } = pkg;
+import { chromium } from 'playwright';
 
-const browser = await chromium.launch({
-  headless: true,
-  executablePath: '/opt/pw-browsers/chromium',
-  args: [
-    '--no-sandbox',
-    '--disable-setuid-sandbox',
-    `--proxy-server=${process.env.HTTPS_PROXY || 'http://127.0.0.1:34821'}`,
-    `--ignore-certificate-errors-spki-list`,
-  ],
-  proxy: { server: process.env.HTTPS_PROXY || 'http://127.0.0.1:34821' },
-});
+const LH_EMAIL    = process.env.LIGHTHOUSE_EMAIL    || ''
+const LH_PASSWORD = process.env.LIGHTHOUSE_PASSWORD || ''
+if (!LH_EMAIL || !LH_PASSWORD) {
+  process.stderr.write('ERROR: LIGHTHOUSE_EMAIL and LIGHTHOUSE_PASSWORD env vars required\n')
+  process.exit(1)
+}
+
+const browser = await chromium.launch({ headless: true, executablePath: '/opt/pw-browsers/chromium' });
+const page = await browser.newPage();
+const SCRATCHPAD = process.env.SCRATCHPAD_DIR || '/tmp';
 
 try {
-  const page = await browser.newPage();
-  await page.goto('https://lh.shift4.com/sign-in', { waitUntil: 'domcontentloaded', timeout: 45000 });
+  await page.goto('https://lh.shift4.com/sign-in', { waitUntil: 'load', timeout: 45000 });
 
   const emailInput = page.locator('input').first();
   const passInput = page.locator('input[type="password"]');
-  await emailInput.fill(process.env.LH_EMAIL);
-  await passInput.fill(process.env.LH_PASS);
+  await emailInput.fill(LH_EMAIL);
+  await passInput.fill(LH_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
 
-  // Wait for navigation away from sign-in
   try {
-    await page.waitForURL((url) => !url.includes('/sign-in'), { timeout: 25000 });
-  } catch {
-    await page.waitForTimeout(5000);
+    await page.waitForURL('**/dashboard', { timeout: 20000 });
+  } catch (e) {
+    // Maybe URL doesn't change to /dashboard — check localStorage anyway
   }
 
-  // Read token from localStorage
-  const token = await page.evaluate(() => {
+  await page.waitForTimeout(3000);
+
+  const session = await page.evaluate(() => {
     const s = localStorage.getItem('ember_simple_auth-session');
-    if (!s) return '';
     return JSON.parse(s)?.authenticated?.token || '';
   });
 
-  await browser.close();
-
-  if (!token) {
-    process.stderr.write('ERROR: No token found in localStorage\n');
+  if (!session) {
+    await page.screenshot({ path: `${SCRATCHPAD}/login_debug.png` });
+    process.stderr.write('ERROR: token is empty after login. Screenshot saved.\n');
     process.exit(1);
   }
 
-  process.stdout.write(token + '\n');
+  process.stdout.write(session + '\n');
 } catch (err) {
   process.stderr.write('ERROR: ' + err.message + '\n');
-  await browser.close().catch(() => {});
+  try {
+    await page.screenshot({ path: `${SCRATCHPAD}/login_debug.png` });
+  } catch {}
   process.exit(1);
+} finally {
+  await browser.close();
 }
