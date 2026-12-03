@@ -1,6 +1,6 @@
 {
-  "lastUpdated": "2026-12-02 10:07 AM CDT",
-  "businessDay": "2026-12-02",
+  "lastUpdated": "2026-12-03 10:07 AM CDT",
+  "businessDay": "2026-12-03",
   "businessDayWindow": {
     "start": "2026-11-30T10:00:00.000Z",
     "end": "2026-12-01T09:59:59.999Z"
@@ -12652,6 +12652,20 @@
     },
     {
       "date": "2026-12-02",
+      "grossSales": 252.07,
+      "netSales": 232.87,
+      "taxes": 19.2,
+      "discounts": 0,
+      "voids": 0,
+      "cashPayments": 0,
+      "creditCard": 32.46,
+      "openTickets": 0,
+      "doordash": 0,
+      "stOnline": 0,
+      "uberEats": 0
+    },
+    {
+      "date": "2026-12-03",
       "grossSales": 0,
       "netSales": 0,
       "taxes": 0,
@@ -131487,6 +131501,46 @@
           "revenue": 4.99
         }
       ]
+    },
+    {
+      "date": "2026-12-02",
+      "items": [
+        {
+          "name": "Chicken 65 Biryani",
+          "qty": 4,
+          "revenue": 83.96
+        },
+        {
+          "name": "Pachimirchi Kodi Pulav",
+          "qty": 2,
+          "revenue": 41.98
+        },
+        {
+          "name": "3 Biryani Offer",
+          "qty": 1,
+          "revenue": 29.99
+        },
+        {
+          "name": "Mysore Masala Dosa",
+          "qty": 2,
+          "revenue": 25.98
+        },
+        {
+          "name": "Plain Dosa",
+          "qty": 2,
+          "revenue": 19.98
+        },
+        {
+          "name": "Chicken Butter Masala",
+          "qty": 1,
+          "revenue": 16.99
+        },
+        {
+          "name": "Veg Curry Combo",
+          "qty": 1,
+          "revenue": 13.99
+        }
+      ]
     }
   ],
   "disputes": [
@@ -131511,7 +131565,7 @@
       "link": "https://lh.shift4.com/transactions/master-transactions?transactionId=6453151632"
     }
   ],
-  "disputesScannedAt": "2026-12-02T15:07:12.061Z",
+  "disputesScannedAt": "2026-12-03T15:07:53.238Z",
   "grossSales": 0,
   "netSales": 0,
   "taxes": 0,
