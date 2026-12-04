@@ -1,31 +1,31 @@
 {
-  "lastUpdated": "2026-12-03 10:07 AM CDT",
-  "businessDay": "2026-12-03",
+  "lastUpdated": "2026-12-04 09:08 AM CST",
+  "businessDay": "2026-12-04",
   "businessDayWindow": {
-    "start": "2026-11-30T10:00:00.000Z",
-    "end": "2026-12-01T09:59:59.999Z"
+    "start": "2026-12-04T10:00:00.000Z",
+    "end": "2026-12-05T09:59:59.999Z"
   },
   "eod": {
     "grossSales": 0,
     "netSales": 0,
     "taxes": 0,
-    "discounts": 0,
     "voids": 0,
     "cashPayments": 0,
     "creditCardPayments": 0,
+    "discounts": 0,
     "openTickets": 0
   },
   "processingDetail": {
-    "windowLabel": "2026-11-10 Batch",
+    "windowLabel": "2026-12-03 Batch",
     "rows": [
       {
         "label": "Total Sales",
-        "amount": 96.65,
+        "amount": 32.46,
         "bold": true
       },
       {
         "label": "Visa",
-        "amount": 96.65
+        "amount": 32.46
       },
       {
         "label": "Mastercard",
@@ -12666,6 +12666,30 @@
     },
     {
       "date": "2026-12-03",
+      "grossSales": 637.97,
+      "netSales": 589.36,
+      "taxes": 48.61,
+      "discounts": 0,
+      "voids": 0,
+      "cashPayments": 0,
+      "creditCard": 43.27,
+      "openTickets": 637.97,
+      "doordash": 0,
+      "stOnline": 0,
+      "uberEats": 0,
+      "cardBreakdown": {
+        "visa": 32.46,
+        "mastercard": 0,
+        "amex": 0,
+        "discover": 0,
+        "debit": 0,
+        "ebt": 0,
+        "returns": 0,
+        "total": 32.46
+      }
+    },
+    {
+      "date": "2026-12-04",
       "grossSales": 0,
       "netSales": 0,
       "taxes": 0,
@@ -131541,6 +131565,116 @@
           "revenue": 13.99
         }
       ]
+    },
+    {
+      "date": "2026-12-03",
+      "items": [
+        {
+          "name": "Vijayawada Chicken Biryani Boneless",
+          "qty": 8,
+          "revenue": 167.92
+        },
+        {
+          "name": "Pachimirchi Kodi Pulav",
+          "qty": 4,
+          "revenue": 83.96
+        },
+        {
+          "name": "Masala Dosa",
+          "qty": 4,
+          "revenue": 55.96
+        },
+        {
+          "name": "Chicken 65 Biryani",
+          "qty": 2,
+          "revenue": 41.98
+        },
+        {
+          "name": "Vijayawada Veg Biryani",
+          "qty": 2,
+          "revenue": 39.98
+        },
+        {
+          "name": "Ghee Roast Goat Fry Pulav",
+          "qty": 1,
+          "revenue": 19.99
+        },
+        {
+          "name": "Aloo Samosa",
+          "qty": 4,
+          "revenue": 19.96
+        },
+        {
+          "name": "Pamphret Fish Fry",
+          "qty": 1,
+          "revenue": 18.99
+        },
+        {
+          "name": "Chicken 65(Dry)",
+          "qty": 1,
+          "revenue": 16.99
+        },
+        {
+          "name": "Madhurai Chicken Pakoda",
+          "qty": 1,
+          "revenue": 16.99
+        },
+        {
+          "name": "Malai Kofta",
+          "qty": 1,
+          "revenue": 16.99
+        },
+        {
+          "name": "Veg Corn Soup",
+          "qty": 2,
+          "revenue": 16.98
+        },
+        {
+          "name": "Jalapeno Chicken",
+          "qty": 1,
+          "revenue": 15.99
+        },
+        {
+          "name": "Veg Kadai Masala",
+          "qty": 1,
+          "revenue": 15.99
+        },
+        {
+          "name": "Veg Curry Combo",
+          "qty": 1,
+          "revenue": 13.99
+        },
+        {
+          "name": "Parata(1)",
+          "qty": 3,
+          "revenue": 10.47
+        },
+        {
+          "name": "Pani Puri (6 Pcs)",
+          "qty": 1,
+          "revenue": 8.99
+        },
+        {
+          "name": "Irani Chai",
+          "qty": 1,
+          "revenue": 3.25
+        },
+        {
+          "name": "Open Food",
+          "qty": 1,
+          "revenue": 1.75
+        },
+        {
+          "name": "Irani Chai Small",
+          "qty": 1,
+          "revenue": 1.25
+        },
+        {
+          "name": "Osmania Biscuits",
+          "qty": 1,
+          "revenue": 0.99
+        }
+      ]
     }
   ],
   "disputes": [
@@ -131565,7 +131699,7 @@
       "link": "https://lh.shift4.com/transactions/master-transactions?transactionId=6453151632"
     }
   ],
-  "disputesScannedAt": "2026-12-03T15:07:53.238Z",
+  "disputesScannedAt": "2026-12-04 09:08 AM CST",
   "grossSales": 0,
   "netSales": 0,
   "taxes": 0,
