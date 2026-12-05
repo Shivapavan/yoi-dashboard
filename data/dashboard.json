@@ -1,6 +1,6 @@
 {
-  "lastUpdated": "2026-12-04 09:08 AM CST",
-  "businessDay": "2026-12-04",
+  "lastUpdated": "2026-12-05 09:11 AM CST",
+  "businessDay": "2026-12-05",
   "businessDayWindow": {
     "start": "2026-12-04T10:00:00.000Z",
     "end": "2026-12-05T09:59:59.999Z"
@@ -12690,6 +12690,30 @@
     },
     {
       "date": "2026-12-04",
+      "grossSales": 726.98,
+      "netSales": 671.6,
+      "taxes": 55.38,
+      "discounts": 0,
+      "voids": 0,
+      "cashPayments": 0,
+      "creditCard": 8.64,
+      "openTickets": 726.98,
+      "doordash": 0,
+      "stOnline": 0,
+      "uberEats": 0,
+      "cardBreakdown": {
+        "visa": 8.64,
+        "mastercard": 0,
+        "amex": 0,
+        "discover": 0,
+        "debit": 0,
+        "ebt": 0,
+        "returns": 0,
+        "total": 8.64
+      }
+    },
+    {
+      "date": "2026-12-05",
       "grossSales": 0,
       "netSales": 0,
       "taxes": 0,
@@ -131675,6 +131699,86 @@
           "revenue": 0.99
         }
       ]
+    },
+    {
+      "date": "2026-12-04",
+      "items": [
+        {
+          "name": "Pachimirchi Kodi Pulav",
+          "qty": 8,
+          "revenue": 167.92
+        },
+        {
+          "name": "Chicken 65 Biryani",
+          "qty": 6,
+          "revenue": 125.94
+        },
+        {
+          "name": "2 Idly 1 Vada (Combo)",
+          "qty": 6,
+          "revenue": 77.94
+        },
+        {
+          "name": "Kukatpally Chicken Pulav",
+          "qty": 3,
+          "revenue": 62.97
+        },
+        {
+          "name": "Vijayawada Chicken Biryani Boneless",
+          "qty": 2,
+          "revenue": 41.98
+        },
+        {
+          "name": "Veg Kheema Biryani",
+          "qty": 2,
+          "revenue": 39.98
+        },
+        {
+          "name": "Ghee Karam Masala Dosa",
+          "qty": 2,
+          "revenue": 31.98
+        },
+        {
+          "name": "Masala Dosa",
+          "qty": 2,
+          "revenue": 27.98
+        },
+        {
+          "name": "Mysore Masala Dosa",
+          "qty": 2,
+          "revenue": 25.98
+        },
+        {
+          "name": "Chilli Prawn",
+          "qty": 1,
+          "revenue": 17.99
+        },
+        {
+          "name": "Regular Non Veg Thaali",
+          "qty": 1,
+          "revenue": 17.99
+        },
+        {
+          "name": "Mushroom Dum Biryani",
+          "qty": 1,
+          "revenue": 14.99
+        },
+        {
+          "name": "Aloo Samosa",
+          "qty": 2,
+          "revenue": 9.98
+        },
+        {
+          "name": "Sunnundalu (4 Pcs)",
+          "qty": 1,
+          "revenue": 6.99
+        },
+        {
+          "name": "Osmania Biscuits",
+          "qty": 1,
+          "revenue": 0.99
+        }
+      ]
     }
   ],
   "disputes": [
@@ -131699,7 +131803,7 @@
       "link": "https://lh.shift4.com/transactions/master-transactions?transactionId=6453151632"
     }
   ],
-  "disputesScannedAt": "2026-12-04 09:08 AM CST",
+  "disputesScannedAt": "2026-12-05T15:11:21.475Z",
   "grossSales": 0,
   "netSales": 0,
   "taxes": 0,
