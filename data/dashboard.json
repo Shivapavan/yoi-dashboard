@@ -1,19 +1,19 @@
 {
-  "lastUpdated": "2026-12-05 09:11 AM CST",
+  "lastUpdated": "12/6/2026 9:13 AM CST",
   "businessDay": "2026-12-05",
   "businessDayWindow": {
-    "start": "2026-12-04T10:00:00.000Z",
-    "end": "2026-12-05T09:59:59.999Z"
+    "start": "2026-12-05T10:00:00.000Z",
+    "end": "2026-12-06T09:59:59.999Z"
   },
   "eod": {
-    "grossSales": 0,
-    "netSales": 0,
-    "taxes": 0,
+    "grossSales": 431.54,
+    "netSales": 398.65,
+    "taxes": 32.89,
+    "discounts": 0,
     "voids": 0,
     "cashPayments": 0,
-    "creditCardPayments": 0,
-    "discounts": 0,
-    "openTickets": 0
+    "creditCardPayments": 4.32,
+    "openTickets": 431.54
   },
   "processingDetail": {
     "windowLabel": "2026-12-03 Batch",
@@ -12714,6 +12714,20 @@
     },
     {
       "date": "2026-12-05",
+      "grossSales": 431.54,
+      "netSales": 398.65,
+      "taxes": 32.89,
+      "discounts": 0,
+      "voids": 0,
+      "cashPayments": 0,
+      "creditCard": 4.32,
+      "openTickets": 431.54,
+      "doordash": 0,
+      "stOnline": 0,
+      "uberEats": 0
+    },
+    {
+      "date": "2026-12-06",
       "grossSales": 0,
       "netSales": 0,
       "taxes": 0,
@@ -131779,6 +131793,86 @@
           "revenue": 0.99
         }
       ]
+    },
+    {
+      "date": "2026-12-05",
+      "items": [
+        {
+          "name": "Ghee Karam Masala Dosa",
+          "qty": 6,
+          "revenue": 95.94
+        },
+        {
+          "name": "2 Idly 1 Vada (Combo)",
+          "qty": 6,
+          "revenue": 77.94
+        },
+        {
+          "name": "Mysore Masala Dosa",
+          "qty": 2,
+          "revenue": 25.98
+        },
+        {
+          "name": "Aloo Samosa",
+          "qty": 5,
+          "revenue": 24.95
+        },
+        {
+          "name": "Ghee Roast Non-Veg Curry",
+          "qty": 1,
+          "revenue": 21.48
+        },
+        {
+          "name": "Chicken 65 Biryani",
+          "qty": 1,
+          "revenue": 20.99
+        },
+        {
+          "name": "Kukatpally Chicken Pulav",
+          "qty": 1,
+          "revenue": 20.99
+        },
+        {
+          "name": "Vijayawada Chicken Biryani Boneless",
+          "qty": 1,
+          "revenue": 20.99
+        },
+        {
+          "name": "Plain Dosa",
+          "qty": 2,
+          "revenue": 19.98
+        },
+        {
+          "name": "Kaju(Cashew) Paneer Curry",
+          "qty": 1,
+          "revenue": 17.99
+        },
+        {
+          "name": "Egg Biryani",
+          "qty": 1,
+          "revenue": 15.99
+        },
+        {
+          "name": "Butter naan",
+          "qty": 4,
+          "revenue": 15.96
+        },
+        {
+          "name": "Ghee Podi Idly",
+          "qty": 1,
+          "revenue": 10.99
+        },
+        {
+          "name": "Garlic naan",
+          "qty": 1,
+          "revenue": 4.49
+        },
+        {
+          "name": "Filter Coffee",
+          "qty": 1,
+          "revenue": 3.99
+        }
+      ]
     }
   ],
   "disputes": [
@@ -131803,7 +131897,7 @@
       "link": "https://lh.shift4.com/transactions/master-transactions?transactionId=6453151632"
     }
   ],
-  "disputesScannedAt": "2026-12-05T15:11:21.475Z",
+  "disputesScannedAt": "2026-12-06T15:13:09.622Z",
   "grossSales": 0,
   "netSales": 0,
   "taxes": 0,
