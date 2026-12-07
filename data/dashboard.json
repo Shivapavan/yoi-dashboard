@@ -1,6 +1,6 @@
 {
-  "lastUpdated": "12/6/2026 9:13 AM CST",
-  "businessDay": "2026-12-05",
+  "lastUpdated": "12/7/2026, 9:17 AM CST",
+  "businessDay": "2026-12-07",
   "businessDayWindow": {
     "start": "2026-12-05T10:00:00.000Z",
     "end": "2026-12-06T09:59:59.999Z"
@@ -12728,6 +12728,20 @@
     },
     {
       "date": "2026-12-06",
+      "grossSales": 712.39,
+      "netSales": 658.11,
+      "taxes": 54.28,
+      "discounts": 0,
+      "voids": 0,
+      "cashPayments": 0,
+      "creditCard": 0,
+      "openTickets": 712.39,
+      "doordash": 0,
+      "stOnline": 0,
+      "uberEats": 712.39
+    },
+    {
+      "date": "2026-12-07",
       "grossSales": 0,
       "netSales": 0,
       "taxes": 0,
@@ -131873,6 +131887,71 @@
           "revenue": 3.99
         }
       ]
+    },
+    {
+      "date": "2026-12-06",
+      "items": [
+        {
+          "name": "Vijayawada Chicken Biryani Boneless",
+          "qty": 10,
+          "revenue": 209.9
+        },
+        {
+          "name": "Chicken 65 Biryani",
+          "qty": 4,
+          "revenue": 83.96
+        },
+        {
+          "name": "Kukatpally Chicken Pulav",
+          "qty": 4,
+          "revenue": 83.96
+        },
+        {
+          "name": "Pachimirchi Kodi Pulav",
+          "qty": 4,
+          "revenue": 83.96
+        },
+        {
+          "name": "PachiMirchi Veg Keema Pulav",
+          "qty": 2,
+          "revenue": 39.98
+        },
+        {
+          "name": "Veg Kheema Biryani",
+          "qty": 2,
+          "revenue": 39.98
+        },
+        {
+          "name": "Plain Dosa",
+          "qty": 4,
+          "revenue": 39.96
+        },
+        {
+          "name": "Kaju(Cashew) Paneer Curry",
+          "qty": 1,
+          "revenue": 17.99
+        },
+        {
+          "name": "Karivepaku Chicken",
+          "qty": 1,
+          "revenue": 17.99
+        },
+        {
+          "name": "Chicken Tikka Masala",
+          "qty": 1,
+          "revenue": 17.48
+        },
+        {
+          "name": "Aloo Samosa",
+          "qty": 3,
+          "revenue": 14.97
+        },
+        {
+          "name": "Butter naan",
+          "qty": 2,
+          "revenue": 7.98
+        }
+      ]
     }
   ],
   "disputes": [
@@ -131897,7 +131976,7 @@
       "link": "https://lh.shift4.com/transactions/master-transactions?transactionId=6453151632"
     }
   ],
-  "disputesScannedAt": "2026-12-06T15:13:09.622Z",
+  "disputesScannedAt": "2026-12-07T15:17:01.688Z",
   "grossSales": 0,
   "netSales": 0,
   "taxes": 0,
