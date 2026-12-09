@@ -1,6 +1,6 @@
 {
-  "lastUpdated": "12/8/2026, 9:16 AM CST",
-  "businessDay": "2026-12-08",
+  "lastUpdated": "12/9/2026, 4:07:53 AM CST",
+  "businessDay": "2026-12-09",
   "businessDayWindow": {
     "start": "2026-12-08T10:00:00.000Z",
     "end": "2026-12-09T09:59:59.999Z"
@@ -12776,6 +12776,20 @@
     },
     {
       "date": "2026-12-08",
+      "grossSales": 481.4,
+      "netSales": 444.73,
+      "taxes": 36.67,
+      "discounts": 0,
+      "voids": 0,
+      "cashPayments": 0,
+      "creditCard": 15.13,
+      "openTickets": 481.4,
+      "doordash": 0,
+      "stOnline": 0,
+      "uberEats": 0
+    },
+    {
+      "date": "2026-12-09",
       "grossSales": 0,
       "netSales": 0,
       "taxes": 0,
@@ -131986,6 +132000,56 @@
           "revenue": 7.98
         }
       ]
+    },
+    {
+      "date": "2026-12-08",
+      "items": [
+        {
+          "name": "Kukatpally Chicken Pulav",
+          "qty": 6,
+          "revenue": 125.94
+        },
+        {
+          "name": "Chicken 65 Biryani",
+          "qty": 4,
+          "revenue": 83.96
+        },
+        {
+          "name": "Mysore Masala Dosa",
+          "qty": 4,
+          "revenue": 51.96
+        },
+        {
+          "name": "Pachimirchi Kodi Pulav",
+          "qty": 2,
+          "revenue": 41.98
+        },
+        {
+          "name": "Vijayawada Chicken Biryani Boneless",
+          "qty": 2,
+          "revenue": 41.98
+        },
+        {
+          "name": "Veg Kheema Biryani",
+          "qty": 2,
+          "revenue": 39.98
+        },
+        {
+          "name": "Plain Dosa",
+          "qty": 4,
+          "revenue": 39.96
+        },
+        {
+          "name": "Open Food",
+          "qty": 2,
+          "revenue": 13.98
+        },
+        {
+          "name": "Aloo Samosa",
+          "qty": 1,
+          "revenue": 4.99
+        }
+      ]
     }
   ],
   "disputes": [
@@ -132010,7 +132074,7 @@
       "link": "https://lh.shift4.com/transactions/master-transactions?transactionId=6453151632"
     }
   ],
-  "disputesScannedAt": "2026-12-08T15:16:38.195Z",
+  "disputesScannedAt": "12/9/2026, 4:07:53 AM CST",
   "grossSales": 0,
   "netSales": 0,
   "taxes": 0,
