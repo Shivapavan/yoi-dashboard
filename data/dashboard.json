@@ -1,6 +1,6 @@
 {
-  "lastUpdated": "2026-12-12 10:06 AM CDT",
-  "businessDay": "2026-12-12",
+  "lastUpdated": "2026-12-13 10:06 AM CDT",
+  "businessDay": "2026-12-13",
   "businessDayWindow": {
     "start": "2026-12-08T10:00:00.000Z",
     "end": "2026-12-09T09:59:59.999Z"
@@ -12838,6 +12838,20 @@
     },
     {
       "date": "2026-12-12",
+      "grossSales": 813.51,
+      "netSales": 751.54,
+      "taxes": 61.97,
+      "discounts": 0,
+      "voids": 0,
+      "cashPayments": 0,
+      "creditCard": 7.57,
+      "openTickets": 0,
+      "doordash": 0,
+      "stOnline": 0,
+      "uberEats": 0
+    },
+    {
+      "date": "2026-12-13",
       "grossSales": 0,
       "netSales": 0,
       "taxes": 0,
@@ -132193,6 +132207,76 @@
           "revenue": 1.98
         }
       ]
+    },
+    {
+      "date": "2026-12-12",
+      "items": [
+        {
+          "name": "Vijayawada Chicken Biryani Boneless",
+          "qty": 10,
+          "revenue": 209.9
+        },
+        {
+          "name": "Kukatpally Chicken Pulav",
+          "qty": 8,
+          "revenue": 167.92
+        },
+        {
+          "name": "2 Idly 1 Vada (Combo)",
+          "qty": 8,
+          "revenue": 103.92
+        },
+        {
+          "name": "Vijayawada Veg Biryani",
+          "qty": 4,
+          "revenue": 79.96
+        },
+        {
+          "name": "Mysore Masala Dosa",
+          "qty": 4,
+          "revenue": 51.96
+        },
+        {
+          "name": "Masala Dosa",
+          "qty": 2,
+          "revenue": 27.98
+        },
+        {
+          "name": "Onion Dosa",
+          "qty": 2,
+          "revenue": 23.98
+        },
+        {
+          "name": "Plain Dosa",
+          "qty": 2,
+          "revenue": 19.98
+        },
+        {
+          "name": "Chicken Lollipops",
+          "qty": 1,
+          "revenue": 17.99
+        },
+        {
+          "name": "Karivepaku Gobi",
+          "qty": 1,
+          "revenue": 15.99
+        },
+        {
+          "name": "Noodles",
+          "qty": 1,
+          "revenue": 14.99
+        },
+        {
+          "name": "Aloo Samosa",
+          "qty": 2,
+          "revenue": 9.98
+        },
+        {
+          "name": "Sunnundalu (4 Pcs)",
+          "qty": 1,
+          "revenue": 6.99
+        }
+      ]
     }
   ],
   "disputes": [
@@ -132217,7 +132301,7 @@
       "link": "https://lh.shift4.com/transactions/master-transactions?transactionId=6453151632"
     }
   ],
-  "disputesScannedAt": "2026-12-12T15:06:26.869Z",
+  "disputesScannedAt": "2026-12-13T15:06:35.042Z",
   "grossSales": 0,
   "netSales": 0,
   "taxes": 0,
