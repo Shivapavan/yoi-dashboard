@@ -1,6 +1,6 @@
 {
-  "lastUpdated": "2026-12-14 10:08 AM CDT",
-  "businessDay": "2026-12-14",
+  "lastUpdated": "2026-12-15 10:06 AM CDT",
+  "businessDay": "2026-12-15",
   "businessDayWindow": {
     "start": "2026-12-08T10:00:00.000Z",
     "end": "2026-12-09T09:59:59.999Z"
@@ -12866,6 +12866,20 @@
     },
     {
       "date": "2026-12-14",
+      "grossSales": 516.03,
+      "netSales": 476.7,
+      "taxes": 39.33,
+      "discounts": 0,
+      "voids": 0,
+      "cashPayments": 0,
+      "creditCard": 2.71,
+      "openTickets": 0,
+      "doordash": 0,
+      "stOnline": 0,
+      "uberEats": 0
+    },
+    {
+      "date": "2026-12-15",
       "grossSales": 0,
       "netSales": 0,
       "taxes": 0,
@@ -132371,6 +132385,86 @@
           "revenue": 6.98
         }
       ]
+    },
+    {
+      "date": "2026-12-14",
+      "items": [
+        {
+          "name": "Vijayawada Chicken Biryani Boneless",
+          "qty": 4,
+          "revenue": 87.96
+        },
+        {
+          "name": "Chicken 65 Biryani",
+          "qty": 4,
+          "revenue": 85.96
+        },
+        {
+          "name": "Pachimirchi Kodi Pulav",
+          "qty": 4,
+          "revenue": 85.96
+        },
+        {
+          "name": "Ghee Karam Masala Dosa",
+          "qty": 4,
+          "revenue": 61.96
+        },
+        {
+          "name": "2 Idly 1 Vada (Combo)",
+          "qty": 4,
+          "revenue": 53.96
+        },
+        {
+          "name": "Prawn Varuval",
+          "qty": 1,
+          "revenue": 17.99
+        },
+        {
+          "name": "Chicken Butter Masala",
+          "qty": 1,
+          "revenue": 16.99
+        },
+        {
+          "name": "Burnt Garlic Rice",
+          "qty": 1,
+          "revenue": 15.99
+        },
+        {
+          "name": "Chilli Parota",
+          "qty": 1,
+          "revenue": 13.99
+        },
+        {
+          "name": "Veg Curry Combo",
+          "qty": 1,
+          "revenue": 13.99
+        },
+        {
+          "name": "Parata(1)",
+          "qty": 2,
+          "revenue": 6.98
+        },
+        {
+          "name": "Aloo Samosa",
+          "qty": 1,
+          "revenue": 4.99
+        },
+        {
+          "name": "Garlic naan",
+          "qty": 1,
+          "revenue": 4.49
+        },
+        {
+          "name": "Masala Chai",
+          "qty": 1,
+          "revenue": 2.99
+        },
+        {
+          "name": "Irani Chai Small",
+          "qty": 2,
+          "revenue": 2.5
+        }
+      ]
     }
   ],
   "disputes": [
@@ -132395,7 +132489,7 @@
       "link": "https://lh.shift4.com/transactions/master-transactions?transactionId=6453151632"
     }
   ],
-  "disputesScannedAt": "2026-12-14T15:08:04.975Z",
+  "disputesScannedAt": "2026-12-15T15:06:09.536Z",
   "grossSales": 0,
   "netSales": 0,
   "taxes": 0,
