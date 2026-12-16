@@ -1,6 +1,6 @@
 {
-  "lastUpdated": "2026-12-15 10:06 AM CDT",
-  "businessDay": "2026-12-15",
+  "lastUpdated": "2026-12-16 10:08 AM CDT",
+  "businessDay": "2026-12-16",
   "businessDayWindow": {
     "start": "2026-12-08T10:00:00.000Z",
     "end": "2026-12-09T09:59:59.999Z"
@@ -12880,6 +12880,20 @@
     },
     {
       "date": "2026-12-15",
+      "grossSales": 238.02,
+      "netSales": 219.88,
+      "taxes": 18.14,
+      "discounts": 0,
+      "voids": 0,
+      "cashPayments": 0,
+      "creditCard": 0,
+      "openTickets": 0,
+      "doordash": 0,
+      "stOnline": 0,
+      "uberEats": 0
+    },
+    {
+      "date": "2026-12-16",
       "grossSales": 0,
       "netSales": 0,
       "taxes": 0,
@@ -132465,6 +132479,41 @@
           "revenue": 2.5
         }
       ]
+    },
+    {
+      "date": "2026-12-15",
+      "items": [
+        {
+          "name": "Kukatpally Chicken Pulav",
+          "qty": 2,
+          "revenue": 43.98
+        },
+        {
+          "name": "Pachimirchi Kodi Pulav",
+          "qty": 2,
+          "revenue": 43.98
+        },
+        {
+          "name": "Vijayawada Chicken Biryani Boneless",
+          "qty": 2,
+          "revenue": 43.98
+        },
+        {
+          "name": "Ghee Karam Masala Dosa",
+          "qty": 2,
+          "revenue": 29.98
+        },
+        {
+          "name": "Masala Dosa",
+          "qty": 2,
+          "revenue": 29.98
+        },
+        {
+          "name": "2 Idly 1 Vada (Combo)",
+          "qty": 2,
+          "revenue": 27.98
+        }
+      ]
     }
   ],
   "disputes": [
@@ -132489,7 +132538,7 @@
       "link": "https://lh.shift4.com/transactions/master-transactions?transactionId=6453151632"
     }
   ],
-  "disputesScannedAt": "2026-12-15T15:06:09.536Z",
+  "disputesScannedAt": "2026-12-16T15:08:25.754Z",
   "grossSales": 0,
   "netSales": 0,
   "taxes": 0,
