@@ -1,21 +1,40 @@
 const { chromium } = require('playwright');
 
 (async () => {
+  const { isAbsolute, dirname, basename, resolve } = await import('node:path');
+  const outputPath = process.env.LIGHTHOUSE_TOKEN_OUTPUT_FILE || '';
+  if (!isAbsolute(outputPath) || dirname(outputPath) !== resolve(__dirname, '..') || !/^\.env(?:\.|$)/.test(basename(outputPath)) || basename(outputPath) === '.env.example') {
+    process.stderr.write('Set LIGHTHOUSE_TOKEN_OUTPUT_FILE to an ignored .env file in the project root.\n');
+    process.exitCode = 1;
+    return;
+  }
+  const signInUrl = process.env.LIGHTHOUSE_SIGN_IN_URL || '';
+  const dashboardUrl = process.env.LIGHTHOUSE_DASHBOARD_URL || '';
+  let dashboardOrigin;
+  try {
+    for (const address of [signInUrl, dashboardUrl]) {
+      const parsed = new URL(address);
+      if (parsed.protocol !== 'https:' || parsed.username || parsed.password) throw new Error();
+    }
+    dashboardOrigin = new URL(dashboardUrl).origin;
+  } catch {
+    process.stderr.write('Set LIGHTHOUSE_SIGN_IN_URL and LIGHTHOUSE_DASHBOARD_URL to the provider HTTPS pages.\n');
+    process.exitCode = 1;
+    return;
+  }
   const browser = await chromium.launch({
     headless: true,
-    executablePath: '/opt/pw-browsers/chromium',
-    args: ['--no-sandbox', '--disable-setuid-sandbox']
+    executablePath: '/opt/pw-browsers/chromium'
   });
   const context = await browser.newContext();
   const page = await context.newPage();
 
   try {
     // Navigate to sign-in - it redirects to hub.shift4.com
-    await page.goto('https://lh.shift4.com/sign-in', { waitUntil: 'domcontentloaded', timeout: 45000 });
+    await page.goto(signInUrl, { waitUntil: 'domcontentloaded', timeout: 45000 });
     await page.waitForSelector('input', { timeout: 15000 });
     await page.waitForTimeout(500);
 
-    process.stderr.write(`Current URL: ${page.url()}\n`);
     const inputCount = await page.locator('input').count();
     process.stderr.write(`Found ${inputCount} inputs\n`);
 
@@ -43,14 +62,12 @@ const { chromium } = require('playwright');
 
     // Wait for redirect after login
     await page.waitForNavigation({ timeout: 30000 });
-    process.stderr.write(`After login URL: ${page.url()}\n`);
 
     // May need to navigate to lighthouse
-    if (!page.url().includes('lh.shift4.com')) {
+    if (new URL(page.url()).origin !== dashboardOrigin) {
       process.stderr.write('Navigating to Lighthouse dashboard...\n');
-      await page.goto('https://lh.shift4.com/dashboard', { waitUntil: 'domcontentloaded', timeout: 30000 });
+      await page.goto(dashboardUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
       await page.waitForTimeout(2000);
-      process.stderr.write(`Lighthouse URL: ${page.url()}\n`);
     }
 
     // Extract token from localStorage
@@ -62,20 +79,20 @@ const { chromium } = require('playwright');
 
     // Also check all localStorage keys
     const lsKeys = await page.evaluate(() => Object.keys(localStorage));
-    process.stderr.write(`localStorage keys: ${lsKeys.join(', ')}\n`);
 
     await browser.close();
 
     if (session) {
-      process.stdout.write(session + '\n');
+      const { writeFile } = await import('node:fs/promises');
+      await writeFile(outputPath, 'LIGHTHOUSE_TOKEN=' + session + '\n', { mode: 0o600, flag: 'wx' });
+      process.stderr.write('Token saved to the ignored environment file; it was not printed.\n');
     } else {
       process.stderr.write('TOKEN_EMPTY: No token found in localStorage\n');
       process.exit(1);
     }
   } catch (err) {
-    try { await page.screenshot({ path: '/tmp/login_debug.png' }); } catch {}
     await browser.close();
-    process.stderr.write('LOGIN_ERROR: ' + err.message + '\n');
+    process.stderr.write('LOGIN_ERROR: Could not save a fresh token. Check sign-in and the output file path.\n');
     process.exit(1);
   }
 })();

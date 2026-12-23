@@ -1,26 +1,23 @@
 import { readFileSync, writeFileSync } from 'fs'
 import { join, dirname } from 'path'
-import { fileURLToPath } from 'url'
-import { createRequire } from 'module'
+import { fileURLToPath, pathToFileURL } from 'url'
+import { loadLighthouseConfig, lighthouseHeaders } from './lib/lighthouse-config.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
-const require = createRequire(import.meta.url)
 
-const TOKEN = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOjE2OTQ3MiwiZW1haWwiOiJ5dW1vZmluZGlhbWNraW5uZXlAZ21haWwuY29tIiwidXNlclNpbmNlIjoxNzUzMjQyODEwLCJpc3MiOiJsaWdodGhvdXNlIiwiZXhwIjoxNzc3NzI4MjQ5LCJqdGkiOiIwZThjMTFjNS02MjIyLTQ2ZDQtOWIwMC05ZDZjMDY1ZjkxZjIifQ.g854N110X7mT2YuAbuwcMu4MdoBcYq-0Vbwf8cXDMb4'
-
-async function fetchItemsForDay(dateStr) {
+export async function fetchItemsForDay(dateStr, configuration = loadLighthouseConfig({ location: true })) {
   // Business day: 4AM CDT (= 9AM UTC) to next day 3:59AM CDT (= 8:59AM UTC)
   const start = dateStr + 'T09:00:00-00:00'
   const next = new Date(dateStr); next.setDate(next.getDate() + 1)
   const end = next.toISOString().split('T')[0] + 'T08:59:00-00:00'
 
-  const url = `https://lighthouse-api.harbortouch.com/api/v1/reports/echo-pro/xls/sales-summary-by-item-open-and-closed-tickets?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}&locations%5B%5D=43141083&token=${TOKEN}`
+  const url = `${configuration.origin}/api/v1/reports/echo-pro/xls/sales-summary-by-item-open-and-closed-tickets?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}&locations%5B%5D=${encodeURIComponent(configuration.locationId)}`
 
-  const res = await fetch(url)
-  if (!res.ok) return null
+  const res = await fetch(url, { headers: lighthouseHeaders(configuration.token) })
+  if (!res.ok) throw new Error(`Lighthouse report request failed (${res.status}).`)
 
   const buffer = await res.arrayBuffer()
-  const XLSX = require('/tmp/xlsparse/node_modules/xlsx')
+  const XLSX = await import('xlsx')
   const wb = XLSX.read(Buffer.from(buffer))
   const ws = wb.Sheets[wb.SheetNames[0]]
   const rows = XLSX.utils.sheet_to_json(ws, { header: 1 })
@@ -43,6 +40,7 @@ async function fetchItemsForDay(dateStr) {
 }
 
 async function main() {
+  const configuration = loadLighthouseConfig({ location: true })
   const dataPath = join(__dirname, '../data/dashboard.json')
   const data = JSON.parse(readFileSync(dataPath, 'utf8'))
 
@@ -60,7 +58,7 @@ async function main() {
     const batch = missing.slice(i, i + BATCH)
     const results = await Promise.all(
       batch.map(async date => {
-        const items = await fetchItemsForDay(date)
+        const items = await fetchItemsForDay(date, configuration)
         return { date, items }
       })
     )
@@ -93,4 +91,9 @@ async function main() {
   })
 }
 
-main().catch(console.error)
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch(() => {
+    console.error('Lighthouse import failed. Check configuration, service access, and the input data file.')
+    process.exitCode = 1
+  })
+}
