@@ -1,21 +1,19 @@
 import { readFileSync, writeFileSync } from 'fs'
 import { join, dirname } from 'path'
-import { fileURLToPath } from 'url'
+import { fileURLToPath, pathToFileURL } from 'url'
+import { loadLighthouseConfig, lighthouseHeaders } from './lib/lighthouse-config.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
-const TOKEN = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOjE2OTQ3MiwiZW1haWwiOiJ5dW1vZmluZGlhbWNraW5uZXlAZ21haWwuY29tIiwidXNlclNpbmNlIjoxNzUzMjQyODEwLCJpc3MiOiJsaWdodGhvdXNlIiwiZXhwIjoxNzc3NzI4MjQ5LCJqdGkiOiIwZThjMTFjNS02MjIyLTQ2ZDQtOWIwMC05ZDZjMDY1ZjkxZjIifQ.g854N110X7mT2YuAbuwcMu4MdoBcYq-0Vbwf8cXDMb4'
-const MERCHANT_ID = '0022712560'
-const HEADERS = { 'x-access-token': TOKEN, 'accept': 'application/json' }
 
-async function fetchCardBreakdown(dateStr) {
+export async function fetchCardBreakdown(dateStr, configuration = loadLighthouseConfig({ merchant: true })) {
   // Calendar day CDT: midnight CDT (05:00 UTC) to 11:59 PM CDT (next day 04:59 UTC)
   const start = dateStr + 'T05:00:00.000Z'
   const next = new Date(dateStr); next.setDate(next.getDate() + 1)
   const end = next.toISOString().split('T')[0] + 'T04:59:59.999Z'
 
-  const url = `https://lighthouse-api.harbortouch.com/api/v1/dashboard/processing/batch-detail?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}&merchantId=${MERCHANT_ID}`
-  const res = await fetch(url, { headers: HEADERS })
-  if (!res.ok) return null
+  const url = `${configuration.origin}/api/v1/dashboard/processing/batch-detail?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}&merchantId=${encodeURIComponent(configuration.merchantId)}`
+  const res = await fetch(url, { headers: lighthouseHeaders(configuration.token) })
+  if (!res.ok) throw new Error(`Lighthouse report request failed (${res.status}).`)
   const data = await res.json()
   const batches = data.batches || []
 
@@ -34,6 +32,7 @@ async function fetchCardBreakdown(dateStr) {
 }
 
 async function main() {
+  const configuration = loadLighthouseConfig({ merchant: true })
   const dataPath = join(__dirname, '../data/dashboard.json')
   const data = JSON.parse(readFileSync(dataPath, 'utf8'))
 
@@ -47,7 +46,7 @@ async function main() {
   for (let i = 0; i < daysWithSales.length; i += BATCH) {
     const batch = daysWithSales.slice(i, i + BATCH)
     const results = await Promise.all(batch.map(async day => {
-      const breakdown = await fetchCardBreakdown(day.date)
+      const breakdown = await fetchCardBreakdown(day.date, configuration)
       return { date: day.date, breakdown }
     }))
 
@@ -74,4 +73,9 @@ async function main() {
   console.log('Saved dashboard.json')
 }
 
-main().catch(console.error)
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch(() => {
+    console.error('Lighthouse import failed. Check configuration, service access, and the input data file.')
+    process.exitCode = 1
+  })
+}

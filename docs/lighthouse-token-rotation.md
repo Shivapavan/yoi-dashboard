@@ -1,0 +1,16 @@
+# Rotate the exposed Lighthouse session token
+
+The token previously embedded in three historical import scripts must be treated as compromised, even after those lines are removed. No exposed token was used to test this change. Its current validity is unknown.
+
+1. In the Shift4 Customer Hub account associated with the token, use the provider's supported session/token revocation controls. If there is no revocation control, ask Shift4 support to invalidate the exposed Lighthouse session token and all sessions for that account. A fresh login or a password change alone is not proof that the old token has been invalidated.
+2. Obtain replacement integration/session access through the provider's supported flow, with the existing reporting permissions only. Keep the new value in a password manager and the appropriate secret stores; do not paste it into GitHub, issues, commits, shell history, or logs.
+3. Update the Production `LIGHTHOUSE_TOKEN` environment variable on the Vercel project. The current server also reads the `LIGHTHOUSE_TOKEN` item from Vercel Edge Config before its environment fallback, so update or remove that old item as part of rotation. Redeploy the project after updating its environment. Review Preview and local environments separately; do not reuse production access for untrusted previews.
+4. For the three CLI importers, provide `LIGHTHOUSE_TOKEN` and `LIGHTHOUSE_API_ORIGIN` through the process environment or an ignored environment file. The origin must be the provider's HTTPS API origin without a path, credentials, query, or fragment. Card imports additionally require `LIGHTHOUSE_MERCHANT_ID`; item imports require `LIGHTHOUSE_LOCATION_ID`. Use the merchant's actual configured values. The `.env.example` file lists names only.
+5. Verify a small authorized read using the replacement access before running historical imports. In particular, confirm that the provider's XLS report endpoint accepts the `x-access-token` header; credentials are no longer sent in a URL. The automated regression tests use synthetic responses and do not prove this provider behavior.
+6. Review provider access logs for the exposure period. Removing the strings from the current branch does not remove them from Git history, forks, or clones. Rotate first; coordinate any history cleanup separately because it rewrites commits and affects collaborators.
+
+The optional existing sign-in helper now requires `LIGHTHOUSE_TOKEN_OUTPUT_FILE` to point at a new ignored `.env` file in this repository's root, plus the provider's `LIGHTHOUSE_SIGN_IN_URL` and `LIGHTHOUSE_DASHBOARD_URL`. It creates the file with owner-only permissions, refuses to overwrite existing files, and never prints the resulting token. Browser sandbox defaults are preserved. Do not use automated sign-in to bypass MFA, CAPTCHA, or provider restrictions.
+
+No workflow was added or changed. If these importers are later run in CI, configure the required environment names through the existing secret store and review the workflow change separately. The current scheduled RestCall workflows use a different service credential.
+
+Validation commands: `node --test tests/lighthouse-config.test.mjs`, `npm run type-check`, and `node --check scripts/get_token.cjs`.
